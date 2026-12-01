@@ -30,8 +30,17 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # "tools" is a retired SDK package and makes sdkmanager exit with code 1.
           packages: platform-tools
+      - name: Inspect Android export configuration
+        run: |
+          {
+            echo '===== ci/build.sh ====='
+            cat source/ci/build.sh
+            echo '===== export_presets.cfg ====='
+            cat source/export_presets.cfg
+            echo '===== project.godot ====='
+            grep -nE 'config/name|config/features|run/main_scene' source/project.godot || true
+          } | tee build/config-diagnostics.log
       - name: Test and build APK
         run: bash source/ci/build.sh
       - name: Verify APK output
