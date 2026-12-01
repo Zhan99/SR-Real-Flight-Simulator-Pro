@@ -23,6 +23,15 @@ jobs:
           unzip -q SR-Real-Flight-Simulator-Pro-Source.zip -d source
           test -f source/project.godot
           test -f source/ci/build.sh
+          # Android export requires ETC2/ASTC texture import to be enabled.
+          if grep -q '^textures/vram_compression/import_etc2_astc=' source/project.godot; then
+            sed -i 's/^textures\/vram_compression\/import_etc2_astc=.*/textures\/vram_compression\/import_etc2_astc=true/' source/project.godot
+          elif grep -q '^\[rendering\]' source/project.godot; then
+            sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' source/project.godot
+          else
+            printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> source/project.godot
+          fi
+          grep -n 'import_etc2_astc' source/project.godot
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -47,6 +56,8 @@ jobs:
           {
             echo '===== ci/build.sh ====='
             cat source/ci/build.sh
+            echo '===== Android texture compression setting ====='
+            grep -n 'import_etc2_astc' source/project.godot
             echo '===== export_presets.cfg ====='
             cat source/export_presets.cfg
           } | tee build/config-diagnostics.log
