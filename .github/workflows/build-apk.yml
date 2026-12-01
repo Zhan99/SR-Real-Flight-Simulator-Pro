@@ -1,0 +1,43 @@
+name: Build SR Real Flight Simulator APK
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.4.1
+      GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source ZIP
+        run: |
+          set -euo pipefail
+          mkdir -p source build
+          unzip -tq SR-Real-Flight-Simulator-Pro-Source.zip
+          unzip -q SR-Real-Flight-Simulator-Pro-Source.zip -d source
+          test -f source/project.godot
+          test -f source/ci/build.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Test and build APK
+        run: bash source/ci/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SR-Real-Flight-Simulator-Pro-APK
+          path: build/SR-Real-Flight-Simulator-Pro.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flight-build-logs
+          path: build/*.log
+          if-no-files-found: ignore
