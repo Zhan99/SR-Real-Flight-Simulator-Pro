@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GODOT_VERSION: 4.4.1
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
@@ -27,9 +27,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # "tools" is a retired SDK package and makes sdkmanager exit with code 1.
+          packages: platform-tools
       - name: Test and build APK
         run: bash source/ci/build.sh
+      - name: Verify APK output
+        run: |
+          set -euo pipefail
+          test -s build/SR-Real-Flight-Simulator-Pro.apk
+          file build/SR-Real-Flight-Simulator-Pro.apk
+          unzip -t build/SR-Real-Flight-Simulator-Pro.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SR-Real-Flight-Simulator-Pro-APK
