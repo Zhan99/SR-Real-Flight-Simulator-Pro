@@ -31,6 +31,13 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - name: Install Godot-required Android NDK
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          # The supplied build script omitted the NDK package required by Godot Android export.
+          sed -i 's/"build-tools;34.0.0"$/"build-tools;34.0.0" "ndk;23.2.8568313"/' source/ci/build.sh
       - name: Inspect Android export configuration
         run: |
           {
@@ -38,8 +45,6 @@ jobs:
             cat source/ci/build.sh
             echo '===== export_presets.cfg ====='
             cat source/export_presets.cfg
-            echo '===== project.godot ====='
-            grep -nE 'config/name|config/features|run/main_scene' source/project.godot || true
           } | tee build/config-diagnostics.log
       - name: Test and build APK
         run: bash source/ci/build.sh
