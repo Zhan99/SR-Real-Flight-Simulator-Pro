@@ -32,6 +32,8 @@ jobs:
             printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> source/project.godot
           fi
           grep -n 'import_etc2_astc' source/project.godot
+          echo '===== main.gd around reported parse error ====='
+          nl -ba source/scripts/main.gd | sed -n '955,1005p' | tee build/main-gd-parse-context.log
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
