@@ -32,6 +32,9 @@ jobs:
             printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> source/project.godot
           fi
           grep -n 'import_etc2_astc' source/project.godot
+          # Avoid a GDScript local-name collision in the toggle-button update block.
+          sed -i 's/var b: Button = toggle_buttons\[key\]/var toggle_button: Button = toggle_buttons[key]/; s/^\([[:space:]]*\)b\.text = caption/\1toggle_button.text = caption/; s/^\([[:space:]]*\)b\.modulate = Color/\1toggle_button.modulate = Color/' source/scripts/main.gd
+          grep -nE 'toggle_button|var b: Button' source/scripts/main.gd
           echo '===== main.gd around reported parse error ====='
           nl -ba source/scripts/main.gd | sed -n '955,1005p' | tee build/main-gd-parse-context.log
       - uses: actions/setup-java@v4
